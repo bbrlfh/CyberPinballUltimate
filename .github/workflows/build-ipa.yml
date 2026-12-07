@@ -16,7 +16,7 @@ jobs:
       - name: 云端编译 iOS 应用（免签名）
         run: |
           xcodebuild -project CyberPinballUltimate.xcodeproj \
-            -target CyberPinballUltimate \
+            -scheme CyberPinballUltimate \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
