@@ -1,0 +1,44 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 云端编译 iOS 应用（免签名）
+        run: |
+          xcodebuild -project CyberPinballUltimate.xcodeproj \
+            -target CyberPinballUltimate \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: 打包为 .ipa 文件
+        run: |
+          mkdir -p Payload
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "未找到编译生成的 .app 文件"
+            exit 1
+          fi
+          cp -r "$APP_PATH" Payload/
+          zip -r CyberPinballUltimate.ipa Payload
+
+      - name: 上传 IPA 供下载
+        uses: actions/upload-artifact@v4
+        with:
+          name: CyberPinballUltimate-IPA
+          path: CyberPinballUltimate.ipa
